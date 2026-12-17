@@ -67,7 +67,7 @@ Reachability and observability are separate. Tailscale presence is the only auth
 
 ## Presentation
 
-One sorted list of machine cards, projected through the five sections; there is no parallel dashboard state. `MachineCardExpansionState` keeps expansion across projections, expands a new incident once, and respects a manual collapse until a different incident begins. Copied diagnostics pair a readable summary with a versioned JSON snapshot that encodes the complete models, so new fields are included without a second list. The 15-minute chart and the treemap are painted with paths in one view each, with no chart dependency.
+One machine card, projected through the five sections; there is no parallel dashboard state. The selected machine is view state that returns to This Mac each time the panel opens. Copied diagnostics pair a readable summary with a versioned JSON snapshot that encodes the complete models, so new fields are included without a second list. The 15-minute chart and the treemap are painted with paths in one view each, with no chart dependency.
 
 ## Local displays
 

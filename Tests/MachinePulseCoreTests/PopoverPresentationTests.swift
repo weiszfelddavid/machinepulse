@@ -73,47 +73,4 @@ struct PopoverPresentationTests {
             FeaturedIncidentPolicy.select(from: [recoveredLater, recoveredEarlier], at: now)?.id == recoveredLater.id)
         #expect(FeaturedIncidentPolicy.select(from: [recoveredEarlier, olderWarning], at: now)?.id == olderWarning.id)
     }
-
-    @Test("New incidents expand once and respect a manual collapse")
-    func incidentExpansionPrecedence() {
-        let firstIncident = UUID()
-        let secondIncident = UUID()
-        var state = MachineCardExpansionState()
-
-        state.reconcile(deviceIDs: ["server"], activeIncidentIDs: ["server": firstIncident])
-        #expect(state.isExpanded("server"))
-
-        state.setExpanded(false, deviceID: "server", activeIncidentID: firstIncident)
-        state.reconcile(deviceIDs: ["server"], activeIncidentIDs: ["server": firstIncident])
-        #expect(!state.isExpanded("server"))
-
-        state.reconcile(deviceIDs: ["server"], activeIncidentIDs: ["server": secondIncident])
-        #expect(state.isExpanded("server"))
-    }
-
-    @Test("Bulk expansion state affects only visible machines")
-    func globalExpansion() {
-        let incident = UUID()
-        var state = MachineCardExpansionState(expandedDeviceIDs: ["hidden"])
-
-        state.setAllExpanded(
-            true,
-            deviceIDs: ["local", "server"],
-            activeIncidentIDs: [:]
-        )
-        #expect(state.isExpanded("local") && state.isExpanded("server"))
-        #expect(state.isExpanded("hidden"))
-
-        state.setAllExpanded(
-            false,
-            deviceIDs: ["local", "server"],
-            activeIncidentIDs: ["server": incident]
-        )
-        #expect(!state.isExpanded("local") && !state.isExpanded("server"))
-        #expect(state.isExpanded("hidden"))
-
-        state.reconcile(deviceIDs: ["local", "server"], activeIncidentIDs: ["server": incident])
-        #expect(!state.isExpanded("server"))
-        #expect(!state.isExpanded("hidden"))
-    }
 }

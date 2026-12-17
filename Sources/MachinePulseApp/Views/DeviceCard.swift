@@ -5,19 +5,17 @@ import SwiftUI
 struct DeviceCard: View {
     @Bindable var model: AppModel
     let device: MachineDevice
+    let machines: [MachineDevice]
+    @Binding var selectedDeviceID: String?
     @Binding var selectedSection: MachineSectionFilter
-    @Binding var isExpanded: Bool
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    let showsDetails: Bool
 
     var preference: DevicePreference {
         model.preferences[device.id] ?? DevicePreference()
     }
 
     var report: HealthReport? { model.reports[device.id] }
-    var state: HealthState {
-        if !device.isOnline, !device.isMobile { return .unreachable }
-        return report?.state ?? .healthy
-    }
+    var state: HealthState { model.state(of: device) }
 
     var showsNeutralOfflineBadge: Bool {
         device.isMobile && !device.isOnline
@@ -25,28 +23,14 @@ struct DeviceCard: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            if preference.isEnabled {
-                Button(action: toggleExpansion) {
-                    header
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(isExpanded ? "Collapse \(device.name)" : "Expand \(device.name)")
-                .help(isExpanded ? "Collapse \(device.name)" : "Expand \(device.name)")
-            } else {
-                header
-            }
-
-            if preference.isEnabled, isExpanded {
+            header
+            if preference.isEnabled, showsDetails {
                 Divider()
                 DeviceDetails(model: model, device: device, selectedSection: $selectedSection)
                     .padding(10)
             }
         }
         .cardChrome(tint: state.color, strength: preference.isEnabled ? 0.22 : 0.06)
-        .onChange(of: preference.isEnabled) { _, isEnabled in
-            if !isEnabled { isExpanded = false }
-        }
     }
 
     var header: some View {
@@ -58,9 +42,7 @@ struct DeviceCard: View {
                 .background(.quaternary.opacity(0.7), in: RoundedRectangle(cornerRadius: 8))
             VStack(alignment: .leading, spacing: 1) {
                 HStack(spacing: 5) {
-                    Text(device.name)
-                        .font(.subheadline.weight(.medium))
-                        .lineLimit(1)
+                    machineMenu
                     if device.isLocal {
                         Text("This Mac")
                             .font(.system(size: 8, weight: .bold))
@@ -68,6 +50,7 @@ struct DeviceCard: View {
                             .padding(.horizontal, 4)
                             .padding(.vertical, 2)
                             .background(.quaternary, in: Capsule())
+                            .fixedSize()
                     }
                 }
                 Text(statusLine)
@@ -75,7 +58,11 @@ struct DeviceCard: View {
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
             }
+            .layoutPriority(1)
             Spacer(minLength: 4)
+            if device.isLocal {
+                keepAwakeButton
+            }
             if preference.isEnabled {
                 if report == nil, preference.mode == .deep {
                     Text("Loading")
@@ -91,9 +78,6 @@ struct DeviceCard: View {
                 } else {
                     HealthBadge(state: state)
                 }
-                Image(systemName: isExpanded ? "chevron.up" : "chevron.down")
-                    .foregroundStyle(.secondary)
-                    .accessibilityHidden(true)
             } else {
                 Button("Monitor") { model.setEnabled(true, for: device) }
                     .buttonStyle(.bordered)
@@ -103,8 +87,68 @@ struct DeviceCard: View {
         .padding(10)
     }
 
-    func toggleExpansion() {
-        withAnimation(reduceMotion ? nil : .snappy) { isExpanded.toggle() }
+    var machineMenu: some View {
+        let isMonitored = { (machine: MachineDevice) in
+            machine.isLocal || model.preferences[machine.id]?.isEnabled == true
+        }
+        let monitored = machines.filter(isMonitored)
+        let others = machines.filter { !isMonitored($0) }
+        return Menu {
+            ForEach(monitored) { machineItem($0) }
+            if !others.isEmpty {
+                Divider()
+                Menu("Not monitored") {
+                    ForEach(others) { machineItem($0) }
+                }
+            }
+        } label: {
+            HStack(spacing: 3) {
+                Text(device.name)
+                    .font(.subheadline.weight(.medium))
+                    .lineLimit(1)
+                Image(systemName: "chevron.down")
+                    .font(.system(size: 8, weight: .bold))
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .menuStyle(.button)
+        .buttonStyle(.plain)
+        .menuIndicator(.hidden)
+        .fixedSize()
+        .help("Switch machine")
+        .accessibilityLabel("Machine")
+        .accessibilityValue(device.name)
+    }
+
+    func machineItem(_ machine: MachineDevice) -> some View {
+        let isMonitored = model.preferences[machine.id]?.isEnabled == true
+        let state = model.state(of: machine)
+        let title = isMonitored && state != .healthy ? "\(machine.name) — \(state.title)" : machine.name
+        return Toggle(
+            isOn: Binding(
+                get: { machine.id == device.id },
+                set: { _ in selectedDeviceID = machine.id }
+            )
+        ) {
+            Label(machine.isLocal ? "\(title) (This Mac)" : title, systemImage: machine.platform.symbolName)
+        }
+    }
+
+    var keepAwakeButton: some View {
+        Button {
+            Task { await model.setSleepDisabled(!model.sleepDisabled) }
+        } label: {
+            Image(systemName: model.sleepDisabled ? "cup.and.saucer.fill" : "cup.and.saucer")
+                .foregroundStyle(model.sleepDisabled ? Color.accentColor : .secondary)
+        }
+        .buttonStyle(.plain)
+        .help(
+            model.sleepDisabled
+                ? "This Mac stays awake, even with the lid closed. Click to allow sleep."
+                : "Keep this Mac awake, even with the lid closed"
+        )
+        .accessibilityLabel("Keep this Mac awake")
+        .accessibilityValue(model.sleepDisabled ? "On" : "Off")
     }
 
     var statusLine: String {

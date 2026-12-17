@@ -2,7 +2,7 @@ import Foundation
 import MachinePulseCore
 import UserNotifications
 
-/// Posts the machine-health and agent notifications. An agent notification
+/// Posts the machine-health, agent, and keep-awake notifications. An agent notification
 /// lives only while its session waits: an answer, the end of the session, or
 /// a new launch removes it.
 @MainActor
@@ -43,6 +43,16 @@ final class NotificationCoordinator: NSObject, UNUserNotificationCenterDelegate 
             trigger: nil
         )
         try? await center.add(request)
+    }
+
+    /// Replaces the previous keep-awake notification, so Notification Center
+    /// keeps only the current state.
+    func showKeepAwake(_ isOn: Bool) {
+        let content = UNMutableNotificationContent()
+        content.title = isOn ? "Keep awake is on" : "Keep awake is off"
+        content.body = isOn ? "This Mac does not sleep, even with the lid closed." : "This Mac can sleep again."
+        content.categoryIdentifier = "KEEP_AWAKE"
+        center.add(UNNotificationRequest(identifier: "keep-awake", content: content, trigger: nil))
     }
 
     /// Posts each attention once and removes the notifications of the

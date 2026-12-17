@@ -7,7 +7,8 @@ struct PulsePopover: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.openSettings) private var openSettings
     @State private var selectedSection: MachineSectionFilter = .overview
-    @State private var expansionState = MachineCardExpansionState()
+    /// `nil` means This Mac; the panel returns to it each time it opens.
+    @State private var selectedDeviceID: String?
 
     init(model: AppModel) {
         self.model = model
@@ -17,10 +18,6 @@ struct PulsePopover: View {
             {
                 _selectedSection = State(initialValue: previewSection)
             }
-            if model.previewScenarioName != nil {
-                _expansionState = State(
-                    initialValue: MachineCardExpansionState(expandedDeviceIDs: Set(model.devices.map(\.id))))
-            }
         #endif
     }
 
@@ -29,7 +26,7 @@ struct PulsePopover: View {
             header
             Divider()
             ScrollView {
-                LazyVStack(spacing: 10) {
+                VStack(spacing: 10) {
                     if let error = model.sleepError {
                         InlineMessage(
                             symbol: "cup.and.saucer",
@@ -58,23 +55,25 @@ struct PulsePopover: View {
                     {
                         onboarding
                     }
-                    if visibleDevices.isEmpty, !model.devices.isEmpty {
-                        emptyFilterState
-                    }
-                    ForEach(visibleDevices) { device in
+                    if let device = selectedDevice {
                         DeviceCard(
                             model: model,
                             device: device,
+                            machines: machines,
+                            selectedDeviceID: $selectedDeviceID,
                             selectedSection: $selectedSection,
-                            isExpanded: expansionBinding(for: device)
+                            showsDetails: sectionGap(for: device) == nil
                         )
+                        .id(device.id)
+                        if let gap = sectionGap(for: device) {
+                            InlineMessage(symbol: gap.symbol, title: gap.title, detail: gap.detail, color: .secondary)
+                        }
                     }
                 }
                 .padding(12)
             }
-            // Legacy (inset) scroll bars would shrink every card exactly when
-            // expansion makes the content overflow; hiding the indicator keeps
-            // collapsed and expanded cards the same width.
+            // Legacy (inset) scroll bars would narrow the card exactly when its
+            // content overflows; hiding the indicator keeps the width fixed.
             .scrollIndicators(.hidden)
             Divider()
             footer
@@ -83,17 +82,20 @@ struct PulsePopover: View {
         .background(.regularMaterial)
         .animation(reduceMotion ? nil : .snappy, value: panelHeight)
         .onAppear {
-            reconcileExpansionState()
+            selectedDeviceID = nil
             Task { await model.readSleepState() }
             Task { await model.refreshNow() }
         }
-        .onChange(of: model.devices.map(\.id)) { _, _ in reconcileExpansionState() }
-        .onChange(of: activeIncidentIDs) { _, _ in reconcileExpansionState() }
-        .onChange(of: selectedSection) { _, _ in reconcileExpansionState() }
+    }
+
+    private var selectedDevice: MachineDevice? {
+        machines.first { $0.id == selectedDeviceID } ?? machines.first
     }
 
     private var panelHeight: CGFloat {
-        if expansionState.expandedDeviceIDs.isEmpty { return min(560, availablePanelHeight) }
+        guard let device = selectedDevice, model.preferences[device.id]?.isEnabled == true,
+            sectionGap(for: device) == nil
+        else { return min(560, availablePanelHeight) }
         switch selectedSection {
         case .overview:
             return min(760, availablePanelHeight)
@@ -112,30 +114,6 @@ struct PulsePopover: View {
         let mouseLocation = NSEvent.mouseLocation
         let screen = NSScreen.screens.first { $0.frame.contains(mouseLocation) } ?? NSScreen.main
         return max(320, (screen?.visibleFrame.height ?? 720) - 20)
-    }
-
-    private var activeIncidentIDs: [String: UUID] {
-        Dictionary(
-            uniqueKeysWithValues: model.enabledDevices.compactMap { device in
-                model.activeIncidents(for: device.id).first.map { (device.id, $0.id) }
-            })
-    }
-
-    private func reconcileExpansionState() {
-        expansionState.reconcile(deviceIDs: Set(model.devices.map(\.id)), activeIncidentIDs: activeIncidentIDs)
-    }
-
-    private func expansionBinding(for device: MachineDevice) -> Binding<Bool> {
-        Binding(
-            get: { expansionState.isExpanded(device.id) },
-            set: { expanded in
-                expansionState.setExpanded(
-                    expanded,
-                    deviceID: device.id,
-                    activeIncidentID: activeIncidentIDs[device.id]
-                )
-            }
-        )
     }
 
     private var header: some View {
@@ -159,20 +137,6 @@ struct PulsePopover: View {
                         .lineLimit(1)
                 }
                 Spacer()
-                Button {
-                    Task { await model.setSleepDisabled(!model.sleepDisabled) }
-                } label: {
-                    Image(systemName: model.sleepDisabled ? "cup.and.saucer.fill" : "cup.and.saucer")
-                        .foregroundStyle(model.sleepDisabled ? Color.accentColor : .primary)
-                }
-                .buttonStyle(.plain)
-                .help(
-                    model.sleepDisabled
-                        ? "This Mac stays awake, even with the lid closed. Click to allow sleep."
-                        : "Keep this Mac awake, even with the lid closed"
-                )
-                .accessibilityLabel("Keep this Mac awake")
-                .accessibilityValue(model.sleepDisabled ? "On" : "Off")
                 if model.isRefreshing {
                     ProgressView()
                         .controlSize(.small)
@@ -211,7 +175,7 @@ struct PulsePopover: View {
             Text(
                 model.devices.isEmpty
                     ? "Connect Tailscale to discover machines, then choose which ones affect health."
-                    : "Enable a machine below. Presence checks or full metrics use your existing system access."
+                    : "Click Monitor below, or click the machine name to pick another machine. Presence checks or full metrics use your existing system access."
             )
             .font(.caption)
             .foregroundStyle(.secondary)
@@ -221,70 +185,41 @@ struct PulsePopover: View {
         .background(.quaternary.opacity(0.7), in: RoundedRectangle(cornerRadius: 12))
     }
 
-    @ViewBuilder
-    private var emptyFilterState: some View {
-        switch selectedSection {
-        case .displays:
-            InlineMessage(
-                symbol: "display",
-                title: "No monitored displays",
-                detail: "Enable This Mac in Overview to view its display controls.",
-                color: .secondary
-            )
-        case .workloads:
-            InlineMessage(
-                symbol: "network",
-                title: "No monitored workloads",
-                detail: "Enable This Mac or deep monitoring for a Linux machine in Overview.",
-                color: .secondary
-            )
-        case .storage:
-            InlineMessage(
-                symbol: "internaldrive",
-                title: "No scannable machines",
-                detail: "Enable This Mac, or full metrics with an SSH target for another machine, in Overview.",
-                color: .secondary
-            )
-        case .overview, .vitals:
-            EmptyView()
-        }
-    }
-
-    private var visibleDevices: [MachineDevice] {
+    private func sectionGap(for device: MachineDevice) -> (symbol: String, title: String, detail: String)? {
+        guard model.preferences[device.id]?.isEnabled == true else { return nil }
         switch selectedSection {
         case .overview, .vitals:
-            sortedDevices
+            return nil
         case .displays:
-            sortedDevices.filter {
-                $0.isLocal
-                    && model.preferences[$0.id]?.isEnabled == true
-                    && model.localDisplayControls.preferences.showsControls
-            }
+            if device.isLocal, model.localDisplayControls.preferences.showsControls { return nil }
+            return device.isLocal
+                ? ("display", "Display controls are off", "Turn them on in Settings.")
+                : (
+                    "display", "Displays are for This Mac",
+                    "XDR Boost works on the displays of the Mac that runs MachinePulse."
+                )
         case .workloads:
-            sortedDevices.filter {
-                model.preferences[$0.id]?.isEnabled == true
-                    && (model.supportsWorkloads($0) || model.supportsAgentSessions($0))
-            }
+            if model.supportsWorkloads(device) || model.supportsAgentSessions(device) { return nil }
+            return (
+                "network", "No workloads",
+                "Workloads need full metrics on a Linux machine, or the agents plugin on this machine."
+            )
         case .storage:
-            sortedDevices.filter {
-                model.preferences[$0.id]?.isEnabled == true && model.supportsStorage($0)
-            }
+            if model.supportsStorage(device) { return nil }
+            return (
+                "internaldrive", "No storage scan", "Storage needs full metrics with an SSH target for this machine."
+            )
         }
     }
 
-    private var visibleExpandableDeviceIDs: [String] {
-        visibleDevices.compactMap { device in
-            model.preferences[device.id]?.isEnabled == true ? device.id : nil
-        }
-    }
-
-    private var sortedDevices: [MachineDevice] {
+    /// This Mac, then monitored machines with recent problems first, then the rest.
+    private var machines: [MachineDevice] {
         model.devices.sorted { lhs, rhs in
             let leftGroup = sortGroup(for: lhs)
             let rightGroup = sortGroup(for: rhs)
             if leftGroup != rightGroup { return leftGroup < rightGroup }
 
-            if leftGroup < 2 {
+            if leftGroup < 3 {
                 let leftProblem = latestProblemDate(for: lhs)
                 let rightProblem = latestProblemDate(for: rhs)
                 if leftProblem != rightProblem {
@@ -297,8 +232,9 @@ struct PulsePopover: View {
     }
 
     private func sortGroup(for device: MachineDevice) -> Int {
-        guard let preference = model.preferences[device.id], preference.isEnabled else { return 2 }
-        return preference.mode == .deep ? 0 : 1
+        if device.isLocal { return 0 }
+        guard let preference = model.preferences[device.id], preference.isEnabled else { return 3 }
+        return preference.mode == .deep ? 1 : 2
     }
 
     private func latestProblemDate(for device: MachineDevice) -> Date? {
@@ -315,12 +251,6 @@ struct PulsePopover: View {
                     .font(.caption2)
                     .foregroundStyle(.tertiary)
             }
-            if hasExpandedVisibleDevice {
-                Button("Collapse All") { collapseAllVisibleDevices() }
-                    .buttonStyle(.plain)
-                    .help("Collapses every machine visible in the \(selectedSection.title) view.")
-                    .accessibilityLabel("Collapse All")
-            }
             Spacer()
             Button("Settings…") { openSettings() }
                 .buttonStyle(.plain)
@@ -334,20 +264,6 @@ struct PulsePopover: View {
         .font(.caption)
         .padding(.horizontal, 12)
         .padding(.vertical, 9)
-    }
-
-    private var hasExpandedVisibleDevice: Bool {
-        visibleExpandableDeviceIDs.contains { expansionState.isExpanded($0) }
-    }
-
-    private func collapseAllVisibleDevices() {
-        withAnimation(reduceMotion ? nil : .snappy) {
-            expansionState.setAllExpanded(
-                false,
-                deviceIDs: visibleExpandableDeviceIDs,
-                activeIncidentIDs: activeIncidentIDs
-            )
-        }
     }
 }
 

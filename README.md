@@ -31,14 +31,14 @@ You need:
 
 ## Use
 
-1. Open MachinePulse from the menu bar.
-2. Enable a machine that MachinePulse found.
+1. Open MachinePulse from the menu bar. It always opens on This Mac.
+2. Click the machine name to pick another machine that MachinePulse found, then click **Monitor**.
 3. Choose **Presence** or **Full metrics**.
 4. For a Linux machine or another Mac, confirm the SSH alias that MachinePulse found in `~/.ssh/config`, or type a target such as `user@host`.
 
 Only enabled machines change the health in the menu bar.
 
-The panel shows the same machine cards in five sections:
+The panel shows one machine at a time. The menu on the machine name lists This Mac, then the monitored machines with their state, then the machines that you do not monitor. When another machine needs attention, the line under the title names it. Five sections show the machine:
 
 - **Overview** — the health now, the active or recent incident, the current readings, and links to the other sections.
 - **Vitals** — a 15-minute chart, the processes that use the most, and up to 90 days of hourly capacity history.
@@ -55,7 +55,7 @@ A warning needs two samples that agree. A critical reading shows at once. Recove
 
 ## Keep awake
 
-The cup in the panel header runs `pmset disablesleep 1`, and a second click runs `pmset disablesleep 0`. While the cup is filled, this Mac does not sleep, also with the lid closed. The setting stays after MachinePulse quits. Turn it off before you put the Mac in a bag.
+The cup on the This Mac card runs `pmset disablesleep 1`, and a second click runs `pmset disablesleep 0`. While the cup is filled, this Mac does not sleep, also with the lid closed. Each click posts a notification with the new state. The setting stays after MachinePulse quits. Turn it off before you put the Mac in a bag.
 
 MachinePulse runs the command with `sudo -n`, so it never asks for a password. Add this sudo rule one time:
 

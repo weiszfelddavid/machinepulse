@@ -137,11 +137,13 @@ final class AppModel {
     var aggregateSummary: String {
         let enabled = enabledDevices
         guard !enabled.isEmpty else { return "Choose machines to monitor" }
-        if aggregateState == .unreachable {
-            return "A machine is unreachable"
+        if aggregateState == .unreachable,
+            let device = enabled.first(where: { reports[$0.id]?.state == .unreachable })
+        {
+            return "\(device.name) is unreachable"
         }
-        if let first = activeIssues.first {
-            return "Needs attention: \(first.1.title)"
+        if let (device, issue) = activeIssues.first {
+            return "Needs attention: \(device.name) · \(issue.title)"
         }
         if enabled.contains(where: { reports[$0.id] == nil }) { return "Collecting first samples…" }
         return "Healthy now"
@@ -154,6 +156,13 @@ final class AppModel {
             if $0.1.state != $1.1.state { return $0.1.state > $1.1.state }
             return $0.1.title < $1.1.title
         }
+    }
+
+    /// A computer that Tailscale reports offline is unreachable; a phone or a
+    /// tablet that goes offline is not.
+    func state(of device: MachineDevice) -> HealthState {
+        if !device.isOnline, !device.isMobile { return .unreachable }
+        return reports[device.id]?.state ?? .healthy
     }
 
     func activeIncidents(for deviceID: String) -> [HealthIncident] {
@@ -384,6 +393,9 @@ final class AppModel {
         do { try await SystemSleep.setDisabled(disabled) } catch { failure = error.localizedDescription }
         await readSleepState()
         sleepError = failure ?? sleepError
+        guard failure == nil else { return }
+        await notifications.requestPermission()
+        notifications.showKeepAwake(sleepDisabled)
     }
 
     func supportsAgentSessions(_ device: MachineDevice) -> Bool {

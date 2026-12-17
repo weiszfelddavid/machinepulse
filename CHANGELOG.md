@@ -2,7 +2,8 @@
 
 ## Unreleased
 
-- Keep awake: a cup in the panel header turns `pmset disablesleep` on and off, so this Mac stays awake with the lid closed. It needs a one-time sudo rule (README).
+- The panel shows one machine and always opens on This Mac. The menu on the machine name switches to another machine; it shows the state of each monitored machine and keeps the others in a submenu. The line under the title names the machine that needs attention. Collapse All is gone.
+- Keep awake: a cup on the This Mac card turns `pmset disablesleep` on and off, so this Mac stays awake with the lid closed. Each change posts a notification. It needs a one-time sudo rule (README).
 
 ## 0.8.0 (41)
 
