@@ -53,6 +53,19 @@ The panel shows the same machine cards in five sections:
 
 A warning needs two samples that agree. A critical reading shows at once. Recovery waits for clear samples. Linux pressure waits for two quiet minutes, so a short recurrence stays one incident. **Unreachable** means that Tailscale reports the machine offline. A collection problem on an online machine is a different warning, and the last good sample stays on screen. Phones and tablets that go offline do not raise an alert.
 
+## Keep awake
+
+The cup in the panel header runs `pmset disablesleep 1`, and a second click runs `pmset disablesleep 0`. While the cup is filled, this Mac does not sleep, also with the lid closed. The setting stays after MachinePulse quits. Turn it off before you put the Mac in a bag.
+
+MachinePulse runs the command with `sudo -n`, so it never asks for a password. Add this sudo rule one time:
+
+```sh
+echo "$USER ALL=(root) NOPASSWD: /usr/bin/pmset -a disablesleep 0, /usr/bin/pmset -a disablesleep 1" \
+  | sudo tee /etc/sudoers.d/machinepulse > /dev/null
+```
+
+To remove the rule, run `sudo rm /etc/sudoers.d/machinepulse`.
+
 ## Agent sessions
 
 Install the `machinepulse-agents` plugin on each machine where you run Claude Code or Codex. Include this Mac.
@@ -101,7 +114,7 @@ MachinePulse keeps detailed samples for one day, hourly capacity summaries for 9
 - Run anything persistent on a remote machine. MachinePulse streams the collector to `sh` over SSH. The collector returns one JSON document and exits.
 - Read environments, file contents, or credentials. The one exception is the state files that the agents plugin writes for MachinePulse.
 - Read command lines on a remote machine. On this Mac, it reads them only to identify project servers and herdr windows.
-- Delete, trash, stop, or restart anything on a remote machine. The only action that changes something is a confirmed, graceful stop of a project server that you own on this Mac.
+- Delete, trash, stop, or restart anything on a remote machine. Only two actions change something, both on this Mac: a confirmed, graceful stop of a project server that you own, and [Keep awake](#keep-awake).
 - Ask for Screen Recording, Accessibility, or Input Monitoring. XDR Boost draws a uniform overlay and never reads pixels. MachinePulse asks for Automation only when you open an agent session, to select its tab in Terminal or iTerm2.
 - Send telemetry. MachinePulse copies a diagnostic to the pasteboard only when you ask. The diagnostic tells you what it contains before you share it.
 

@@ -27,6 +27,8 @@ final class AppModel {
     var notificationsEnabled: Bool
     var agentNotificationsEnabled: Bool
     var localDisplayControls: SystemLocalDisplayController
+    var sleepDisabled = false
+    var sleepError: String?
     var isRefreshing = false
     var lastRefresh: Date?
     var discoveryError: String?
@@ -367,6 +369,21 @@ final class AppModel {
             waitingAgents = []
             showWaitingAgents()
         }
+    }
+
+    func readSleepState() async {
+        #if DEBUG
+            guard previewScenarioName == nil else { return }
+        #endif
+        sleepError = nil
+        do { sleepDisabled = try await SystemSleep.isDisabled() } catch { sleepError = error.localizedDescription }
+    }
+
+    func setSleepDisabled(_ disabled: Bool) async {
+        var failure: String?
+        do { try await SystemSleep.setDisabled(disabled) } catch { failure = error.localizedDescription }
+        await readSleepState()
+        sleepError = failure ?? sleepError
     }
 
     func supportsAgentSessions(_ device: MachineDevice) -> Bool {

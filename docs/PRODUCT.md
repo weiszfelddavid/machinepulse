@@ -40,6 +40,8 @@ Warning and critical are written warning / critical. Any edited value makes a **
 
 The panel is 400 points wide and stays compact while every card is collapsed. A segmented control chooses one projection of the same cards: **Overview**, **Vitals**, **Displays**, **Workloads**, **Storage**. A machine that cannot provide the chosen section is omitted; when none can, one line says why. Full-metrics machines come first, then presence-only devices; within a group, recent problems come first, then names.
 
+The cup in the header turns `pmset disablesleep` on and off, so this Mac stays awake with the lid closed. A filled cup means sleep is off. The state is read from `pmset -g` each time the panel opens, so a change made in Terminal shows too, and the setting stays after MachinePulse quits.
+
 **Overview** shows the featured incident in its compact form (title, state, timing, peak), with **Incident details** for the explanation, evidence, and next step, then current readings, the network rate, uptime, the incident-relevant process, a collapsed capacity summary, and hand-offs to Workloads and Storage. **Open SSH** and **Copy diagnostic** are inline text actions; the diagnostic leads with a readable summary and includes a JSON snapshot of every captured field. Refresh and **Stop monitoring…** are in the overflow menu; stopping needs confirmation and preserves history. **Collapse All** in the footer closes the cards visible in the current projection.
 
 **Vitals** owns current telemetry, a 15-minute chart placed by timestamp with gaps broken, process leaders, expected units, capacity history, and recent incidents. The chart shows CPU and RAM and, for a pressure incident, the "some" and "full" lines of the featured resource with their thresholds.

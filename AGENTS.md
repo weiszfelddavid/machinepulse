@@ -4,7 +4,7 @@ A SwiftUI menu-bar monitor for the machines on a tailnet. Read `README.md` for t
 
 ## What this is
 
-Discover machines through Tailscale, sample them (this Mac directly, Linux machines and other Macs through a collector streamed over SSH), turn samples into deterministic health, stabilize incidents so evidence survives short-lived problems, and show it all in one menu-bar panel. Monitoring is read-only; the only mutating action is a confirmed, graceful stop of a project server the user owns on this Mac.
+Discover machines through Tailscale, sample them (this Mac directly, Linux machines and other Macs through a collector streamed over SSH), turn samples into deterministic health, stabilize incidents so evidence survives short-lived problems, and show it all in one menu-bar panel. Monitoring is read-only; the only mutating actions are a confirmed, graceful stop of a project server the user owns on this Mac, and the keep-awake switch for this Mac.
 
 ## Commands
 
@@ -38,7 +38,7 @@ xcodegen generate                           # after editing project.yml; commit 
 4. **Counters are never subtracted across a boundary.** Rates and event deltas require the same boot, the same cgroup or filesystem identity, and adjacent samples; a reboot, reset, or migration starts over.
 5. **Local workloads and storage never change health.** Their presence, absence, or failure cannot create an incident, a notification, or a menu-bar badge.
 6. **A storage scan runs only when asked, measures what comes back (`st_blocks × 512`), charges a hardlink once, never follows a symlink, never opens a cloud-only folder, and never deletes.** The engine keeps at most 96 children per directory, four levels deep, and judges findings when a directory closes; findings never nest.
-7. **Stop is the only mutating action.** It needs a second explicit confirmation, re-verifies UID, PID, start time, identity, project path, and port, sends `SIGTERM` to a current-user process on this Mac only, and never `SIGKILL`.
+7. **Stop and keep awake are the only mutating actions.** Stop needs a second explicit confirmation, re-verifies UID, PID, start time, identity, project path, and port, sends `SIGTERM` to a current-user process on this Mac only, and never `SIGKILL`. Keep awake runs only `sudo -n /usr/bin/pmset -a disablesleep 0|1` on this Mac, never asks for a password, and shows the state that `pmset -g` reads back.
 8. **Display controls cannot reach monitoring.** `LocalDisplaySessionManager` is pure policy; XDR Boost starts off after every launch, is capped at 2×, times out, and yields to battery, thermal, session, and headroom rules. The overlay never reads pixels.
 9. **Schema changes are additive.** The database is never deleted or recreated; stored incidents from earlier versions decode unchanged.
 10. **The treemap and the chart are painted, not composed.** Hundreds of tiles belong in one `Canvas`; labels are clipped to their own tile.
@@ -60,6 +60,7 @@ xcodegen generate                           # after editing project.yml; commit 
 | copied diagnostics | `Sources/MachinePulseCore/Health/DiagnosticComposer.swift` |
 | polling lifecycle, preferences, actions | `Sources/MachinePulseApp/App/AppModel.swift` |
 | a screen or a card | `Sources/MachinePulseApp/Views/` |
+| keep awake (`pmset disablesleep`) | `Sources/MachinePulseCore/LocalControls/SystemSleep.swift` |
 | display policy | `Sources/MachinePulseCore/LocalControls/`; adapters in `Sources/MachinePulseApp/Display/` |
 | what the agent hook records | `plugins/machinepulse-agents/scripts/agent-state`, hooks in `plugins/machinepulse-agents/hooks/claude.json` and `codex.json` |
 | agent session rules, when a session waits for you, the approval grace | `Sources/MachinePulseCore/Agents/`; the collector's `agent_sessions` must keep the same rules |

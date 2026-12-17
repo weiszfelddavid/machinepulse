@@ -34,6 +34,7 @@
 		3B4E2211F68C5FFE7D897815 /* MetricSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = 58828DD75C548B747F65F301 /* MetricSource.swift */; };
 		4496819030CBB7D06F024CCB /* DiskGrowthAnalyzer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F0263AD751060C1A6145F63 /* DiskGrowthAnalyzer.swift */; };
 		44AD4FD77268CFAECA2788F3 /* Metrics.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3583D6186E679F3C9A4CB289 /* Metrics.swift */; };
+		44D33882530C2966D9A24C15 /* SystemSleep.swift in Sources */ = {isa = PBXBuildFile; fileRef = 576294FBB8403C8319AFD85C /* SystemSleep.swift */; };
 		462E8C85F07CF3C9184C53A5 /* DiskUsageTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E56BADDB059237E1F9960594 /* DiskUsageTests.swift */; };
 		46827C2C80E95DEC6E2BCE40 /* CapacitySummaryComposer.swift in Sources */ = {isa = PBXBuildFile; fileRef = C90969B3EC76F40208D1152E /* CapacitySummaryComposer.swift */; };
 		4825E44FE843536D88FF8B73 /* AgentSessionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6BE5D7EDD2FD424803BFE28 /* AgentSessionTests.swift */; };
@@ -66,6 +67,7 @@
 		9EAD41BDB9580549BCB67F1B /* TailscaleDiscovery.swift in Sources */ = {isa = PBXBuildFile; fileRef = E702EAEDFC54530E656EE150 /* TailscaleDiscovery.swift */; };
 		A0F506FA11776F8D64201136 /* CollectionFailure.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48A3CC64CC9CEB77348910EB /* CollectionFailure.swift */; };
 		A3F262B741F7FDB5D073E1EF /* ThresholdSettingsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F214ABF0E684631576F3198 /* ThresholdSettingsTests.swift */; };
+		A5724FDDAFC478AFFFFFC492 /* SystemSleepTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7C2472362C4687A05F3B8FB /* SystemSleepTests.swift */; };
 		A75213253154D1A0EE0AD6AC /* WorkloadHealthEvaluator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D1D111E96B69ACD982B886A /* WorkloadHealthEvaluator.swift */; };
 		AF20FA992451D2F9BF41C125 /* RunningServerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A51FBE926ED84AC5BE5D49D5 /* RunningServerTests.swift */; };
 		AF978293B34AEAC18AB0122F /* DeviceOverview.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9143DA036A57FC9C4653CF14 /* DeviceOverview.swift */; };
@@ -183,6 +185,7 @@
 		4F214ABF0E684631576F3198 /* ThresholdSettingsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThresholdSettingsTests.swift; sourceTree = "<group>"; };
 		4F586AE59630A04CA33041C3 /* LocalMacMetricSourceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalMacMetricSourceTests.swift; sourceTree = "<group>"; };
 		565745A16470974F9FD3CA63 /* DiskCleanupComposer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiskCleanupComposer.swift; sourceTree = "<group>"; };
+		576294FBB8403C8319AFD85C /* SystemSleep.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemSleep.swift; sourceTree = "<group>"; };
 		58828DD75C548B747F65F301 /* MetricSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetricSource.swift; sourceTree = "<group>"; };
 		59CC6514CDFD7CD68C9751A6 /* tailscale-status.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "tailscale-status.json"; sourceTree = "<group>"; };
 		5CE2AEB3CAE9EADE99797288 /* SSHMetricSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHMetricSource.swift; sourceTree = "<group>"; };
@@ -223,6 +226,7 @@
 		B3BEBE13B4EAF2B12A8016B9 /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
 		B40A38ACE200685F0BA10BE0 /* MachinePulseCoreTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = MachinePulseCoreTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		B6EAFEE22980930889C01439 /* XDROverlayDiagnosticsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = XDROverlayDiagnosticsTests.swift; sourceTree = "<group>"; };
+		B7C2472362C4687A05F3B8FB /* SystemSleepTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemSleepTests.swift; sourceTree = "<group>"; };
 		BDAC9E1ABCAD5966502B6E99 /* AgentStateHookTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgentStateHookTests.swift; sourceTree = "<group>"; };
 		C2CC1D4EB3C718E3AA0DE140 /* AgentSessionsSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgentSessionsSection.swift; sourceTree = "<group>"; };
 		C47C996E930B1D71B719CA16 /* ResourceFormat.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResourceFormat.swift; sourceTree = "<group>"; };
@@ -281,6 +285,7 @@
 			isa = PBXGroup;
 			children = (
 				8D22FDCB5D57E8526581C090 /* LocalDisplayControl.swift */,
+				576294FBB8403C8319AFD85C /* SystemSleep.swift */,
 				A65D906BE4FC9E55741645D0 /* XDROverlayDiagnostics.swift */,
 			);
 			path = LocalControls;
@@ -358,6 +363,7 @@
 				864CB9D3320AEBF07F8718BD /* RemoteWorkloadTests.swift */,
 				A51FBE926ED84AC5BE5D49D5 /* RunningServerTests.swift */,
 				10072B61F8BC009ECD3A5CCD /* SSHMetricSourceTests.swift */,
+				B7C2472362C4687A05F3B8FB /* SystemSleepTests.swift */,
 				5FBC88B2D94E2B45C621C511 /* TestSupport.swift */,
 				4F214ABF0E684631576F3198 /* ThresholdSettingsTests.swift */,
 				B3347F55D0D2E1444F515D92 /* WorkloadHealthEvaluatorTests.swift */,
@@ -738,6 +744,7 @@
 				1823453BF8BB3236F31B37C3 /* SSHMetricSource.swift in Sources */,
 				E8141800483F13261B3B4F6A /* SSHTransport.swift in Sources */,
 				1775C021EF1077B763DC4297 /* SizeFormat.swift in Sources */,
+				44D33882530C2966D9A24C15 /* SystemSleep.swift in Sources */,
 				9EAD41BDB9580549BCB67F1B /* TailscaleDiscovery.swift in Sources */,
 				A75213253154D1A0EE0AD6AC /* WorkloadHealthEvaluator.swift in Sources */,
 				69CBDC5B65D8D5C55B3352EA /* XDROverlayDiagnostics.swift in Sources */,
@@ -798,6 +805,7 @@
 				F83E471C41EBDB70A534A5F9 /* RemoteWorkloadTests.swift in Sources */,
 				AF20FA992451D2F9BF41C125 /* RunningServerTests.swift in Sources */,
 				69BE579908C98F0CB0FF1B5E /* SSHMetricSourceTests.swift in Sources */,
+				A5724FDDAFC478AFFFFFC492 /* SystemSleepTests.swift in Sources */,
 				128024F65125DC09B5839A23 /* TestSupport.swift in Sources */,
 				A3F262B741F7FDB5D073E1EF /* ThresholdSettingsTests.swift in Sources */,
 				1E0404B7349B2D68674C5B96 /* WorkloadHealthEvaluatorTests.swift in Sources */,

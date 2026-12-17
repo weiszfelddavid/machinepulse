@@ -42,9 +42,9 @@ Monitoring reveals operational metadata to the user of this Mac. Grant SSH acces
 - No Screen Recording, Accessibility, Input Monitoring, camera, or microphone permission. The XDR overlay outputs a uniform colour and never reads pixels; screenshots can include it, and the UI says so.
 - Automation (Apple Events) is used only when the user opens an agent session: one script selects the tab with that terminal device in Terminal or iTerm2. macOS asks for each terminal app once.
 - When the user opens a session in herdr on this Mac, the app runs `herdr agent focus` with the user's own herdr to show that pane. It never does this for a remote machine.
-- No privilege escalation, daemon, LaunchAgent, or helper. Launch at login is the standard `SMAppService` login item, off until the user turns it on, visible and revocable in System Settings.
+- No daemon, LaunchAgent, or helper. The one privileged command is the keep-awake switch, `sudo -n /usr/bin/pmset -a disablesleep 0|1`. It works only with a sudoers rule that the user adds for these two commands, and it never asks for or stores a password. Launch at login is the standard `SMAppService` login item, off until the user turns it on, visible and revocable in System Settings.
 
-The one mutating action is **Stop** on a project server owned by the current user on this Mac. It requires a second explicit confirmation, re-verifies UID, PID, start time, identity, project path, and port immediately before acting, sends `SIGTERM` only, and never `SIGKILL`.
+Two actions change something, both on this Mac only. **Keep awake** turns `pmset disablesleep` on or off. **Stop** acts on a project server owned by the current user. Stop requires a second explicit confirmation, re-verifies UID, PID, start time, identity, project path, and port immediately before acting, sends `SIGTERM` only, and never `SIGKILL`.
 
 ## Local data
 

@@ -30,6 +30,14 @@ struct PulsePopover: View {
             Divider()
             ScrollView {
                 LazyVStack(spacing: 10) {
+                    if let error = model.sleepError {
+                        InlineMessage(
+                            symbol: "cup.and.saucer",
+                            title: "Sleep setting unchanged",
+                            detail: error,
+                            color: .orange
+                        )
+                    }
                     if let error = model.discoveryError {
                         InlineMessage(
                             symbol: "network.slash",
@@ -76,6 +84,7 @@ struct PulsePopover: View {
         .animation(reduceMotion ? nil : .snappy, value: panelHeight)
         .onAppear {
             reconcileExpansionState()
+            Task { await model.readSleepState() }
             Task { await model.refreshNow() }
         }
         .onChange(of: model.devices.map(\.id)) { _, _ in reconcileExpansionState() }
@@ -150,6 +159,20 @@ struct PulsePopover: View {
                         .lineLimit(1)
                 }
                 Spacer()
+                Button {
+                    Task { await model.setSleepDisabled(!model.sleepDisabled) }
+                } label: {
+                    Image(systemName: model.sleepDisabled ? "cup.and.saucer.fill" : "cup.and.saucer")
+                        .foregroundStyle(model.sleepDisabled ? Color.accentColor : .primary)
+                }
+                .buttonStyle(.plain)
+                .help(
+                    model.sleepDisabled
+                        ? "This Mac stays awake, even with the lid closed. Click to allow sleep."
+                        : "Keep this Mac awake, even with the lid closed"
+                )
+                .accessibilityLabel("Keep this Mac awake")
+                .accessibilityValue(model.sleepDisabled ? "On" : "Off")
                 if model.isRefreshing {
                     ProgressView()
                         .controlSize(.small)
