@@ -640,7 +640,7 @@
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = YES;
-				LastUpgradeCheck = 1430;
+				LastUpgradeCheck = 1600;
 				TargetAttributes = {
 					CC0E65CFE2E895F50C6D5B37 = {
 						DevelopmentTeam = "";
