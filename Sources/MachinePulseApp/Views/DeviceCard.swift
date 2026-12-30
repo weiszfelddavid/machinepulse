@@ -61,6 +61,7 @@ struct DeviceCard: View {
             .layoutPriority(1)
             Spacer(minLength: 4)
             if device.isLocal {
+                pinWindowButton
                 keepAwakeButton
             }
             if preference.isEnabled {
@@ -135,20 +136,39 @@ struct DeviceCard: View {
     }
 
     var keepAwakeButton: some View {
-        Button {
-            Task { await model.setSleepDisabled(!model.sleepDisabled) }
-        } label: {
-            Image(systemName: model.sleepDisabled ? "cup.and.saucer.fill" : "cup.and.saucer")
-                .foregroundStyle(model.sleepDisabled ? Color.accentColor : .secondary)
-        }
-        .buttonStyle(.plain)
-        .help(
-            model.sleepDisabled
+        switchButton(
+            "Keep this Mac awake",
+            symbol: "cup.and.saucer",
+            isOn: model.sleepDisabled,
+            help: model.sleepDisabled
                 ? "This Mac stays awake, even with the lid closed. Click to allow sleep."
                 : "Keep this Mac awake, even with the lid closed"
+        ) {
+            Task { await model.setSleepDisabled(!model.sleepDisabled) }
+        }
+    }
+
+    var pinWindowButton: some View {
+        switchButton(
+            "Keep a window on top",
+            symbol: "pin",
+            isOn: model.pinnedWindow.isPinned,
+            help: model.pinnedWindow.isPinned ? "Close the pinned window" : "Keep a window on top of the others",
+            action: model.pinnedWindow.toggle
         )
-        .accessibilityLabel("Keep this Mac awake")
-        .accessibilityValue(model.sleepDisabled ? "On" : "Off")
+    }
+
+    func switchButton(
+        _ title: String, symbol: String, isOn: Bool, help: String, action: @escaping () -> Void
+    ) -> some View {
+        Button(action: action) {
+            Image(systemName: isOn ? "\(symbol).fill" : symbol)
+                .foregroundStyle(isOn ? Color.accentColor : .secondary)
+        }
+        .buttonStyle(.plain)
+        .help(help)
+        .accessibilityLabel(title)
+        .accessibilityValue(isOn ? "On" : "Off")
     }
 
     var statusLine: String {

@@ -72,3 +72,7 @@ One machine card, projected through the five sections; there is no parallel dash
 ## Local displays
 
 `LocalDisplaySessionManager` in the core is pure policy: per-display sessions, headroom clamping, the 2× cap, timeout, battery, thermal, session, and removal rules. Only preferences are stored; a new manager starts with no session. `SystemLocalDisplayController` in the app derives stable identities from public display metadata, re-enumerates `NSScreen.screens` on every change, and reconciles once per second only while controls are visible or a session is active. `XDROverlayController` keeps one click-through window and one EDR `MTKView` per active display, presenting a uniform clear pass at 10 fps; the policy poll changes geometry or level in place and never re-presents a drawable, because replacing drawables made the composite blink. Ordinary brightness is not read: the supported IOKit parameter reports a constant on Apple silicon and its setter reports unsupported, and the private frameworks and DDC are deliberately not used.
+
+## Pinned window
+
+macOS does not let an app raise another app's window level. `PinnedWindowController` in the app therefore streams the window chosen in `SCContentSharingPicker` through ScreenCaptureKit, at up to 30 fps, into a non-activating floating `NSPanel`. The picker grants access to that window without the Screen Recording permission. The panel is not kept aligned with the real window, so it needs no Accessibility permission.

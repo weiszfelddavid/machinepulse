@@ -42,6 +42,8 @@ The panel is 400 points wide and shows one machine card. It opens on This Mac ea
 
 The cup on the This Mac card turns `pmset disablesleep` on and off, so this Mac stays awake with the lid closed. A filled cup means sleep is off. Each change posts a notification that replaces the previous one, so Notification Center shows only the current state. The state is read from `pmset -g` each time the panel opens, so a change made in Terminal shows too, and the setting stays after MachinePulse quits.
 
+The pin next to the cup opens the macOS window picker and shows the chosen window live in one floating panel, on every space. The panel is a picture: a drag moves it, and a click shows the real window (macOS 15.2 or later). The pin, the panel's close button, or Stop Sharing in the menu bar ends it. A pin is never stored, so none returns after a relaunch.
+
 **Overview** shows the featured incident in its compact form (title, state, timing, peak), with **Incident details** for the explanation, evidence, and next step, then current readings, the network rate, uptime, the incident-relevant process, a collapsed capacity summary, and hand-offs to Workloads and Storage. **Open SSH** and **Copy diagnostic** are inline text actions; the diagnostic leads with a readable summary and includes a JSON snapshot of every captured field. Refresh and **Stop monitoring…** are in the overflow menu; stopping needs confirmation and preserves history.
 
 **Vitals** owns current telemetry, a 15-minute chart placed by timestamp with gaps broken, process leaders, expected units, capacity history, and recent incidents. The chart shows CPU and RAM and, for a pressure incident, the "some" and "full" lines of the featured resource with their thresholds.

@@ -35,6 +35,14 @@ struct PulsePopover: View {
                             color: .orange
                         )
                     }
+                    if let error = model.pinnedWindow.error {
+                        InlineMessage(
+                            symbol: "pin.slash",
+                            title: "Window not pinned",
+                            detail: error,
+                            color: .orange
+                        )
+                    }
                     if let error = model.discoveryError {
                         InlineMessage(
                             symbol: "network.slash",

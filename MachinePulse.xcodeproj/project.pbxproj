@@ -13,6 +13,7 @@
 		08C517F530A7BA06B3CBF696 /* CommandRunner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 292D011D051528B70E7A3903 /* CommandRunner.swift */; };
 		0DB1F004AB74CC7FC540DA73 /* CapacityHistory.swift in Sources */ = {isa = PBXBuildFile; fileRef = 286B0D76A73FCF99D1820EB1 /* CapacityHistory.swift */; };
 		112D5D03E053B8D76CF25DC8 /* LocalServerDiscovery.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC823976AF60F48290A26568 /* LocalServerDiscovery.swift */; };
+		119EE87C9D63F2165F02BCA0 /* PinnedWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 34CAB6A17F274FF72FA69B54 /* PinnedWindowController.swift */; };
 		128024F65125DC09B5839A23 /* TestSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5FBC88B2D94E2B45C621C511 /* TestSupport.swift */; };
 		12C6A0084AEBC33B19064482 /* HistorySparkline.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4A7C3726D59A065C4D41DEE /* HistorySparkline.swift */; };
 		168A6271BCFE33B5CA175DE6 /* IncidentSummary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 432888A774D49970948FA5A2 /* IncidentSummary.swift */; };
@@ -171,6 +172,7 @@
 		2FF222AE9AE092360F056C8C /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		30DC89127DF98D5272A582EF /* CollectorSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CollectorSnapshot.swift; sourceTree = "<group>"; };
 		34735589B7ABE9839E523577 /* NotificationCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationCoordinator.swift; sourceTree = "<group>"; };
+		34CAB6A17F274FF72FA69B54 /* PinnedWindowController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PinnedWindowController.swift; sourceTree = "<group>"; };
 		3583D6186E679F3C9A4CB289 /* Metrics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Metrics.swift; sourceTree = "<group>"; };
 		35BE4180FC8DC8ECC19C7102 /* SSHConfigResolver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSHConfigResolver.swift; sourceTree = "<group>"; };
 		40A1C8D8B2C831CF0795DD7E /* IncidentStabilizerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IncidentStabilizerTests.swift; sourceTree = "<group>"; };
@@ -323,6 +325,7 @@
 		4CDA10279E53C80AA17D1E91 /* Display */ = {
 			isa = PBXGroup;
 			children = (
+				34CAB6A17F274FF72FA69B54 /* PinnedWindowController.swift */,
 				AA593196D943CE3C8DCB4F1E /* SystemLocalDisplayController.swift */,
 				C8264BC1258D903CE27D6FF5 /* XDROverlayController.swift */,
 			);
@@ -768,6 +771,7 @@
 				B65315699EC05530BF96AB00 /* LocalDisplayControlsView.swift in Sources */,
 				76338B41449EAFEB080E2D48 /* MachinePulseApp.swift in Sources */,
 				068D93C7B0A10EBD2AC2BC9C /* NotificationCoordinator.swift in Sources */,
+				119EE87C9D63F2165F02BCA0 /* PinnedWindowController.swift in Sources */,
 				1C34BC53988CE71BE02BD7F5 /* PulsePopover.swift in Sources */,
 				D61E94B17BDE15D07EDA1640 /* RemoteWorkloadsSection.swift in Sources */,
 				C328DF4C76929C323D9D7C91 /* RunningServersSection.swift in Sources */,

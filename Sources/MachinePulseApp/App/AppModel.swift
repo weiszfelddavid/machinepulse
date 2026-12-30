@@ -27,6 +27,7 @@ final class AppModel {
     var notificationsEnabled: Bool
     var agentNotificationsEnabled: Bool
     var localDisplayControls: SystemLocalDisplayController
+    let pinnedWindow = PinnedWindowController()
     var sleepDisabled = false
     var sleepError: String?
     var isRefreshing = false

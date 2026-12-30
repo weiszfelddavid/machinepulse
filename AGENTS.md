@@ -39,7 +39,7 @@ xcodegen generate                           # after editing project.yml; commit 
 5. **Local workloads and storage never change health.** Their presence, absence, or failure cannot create an incident, a notification, or a menu-bar badge.
 6. **A storage scan runs only when asked, measures what comes back (`st_blocks × 512`), charges a hardlink once, never follows a symlink, never opens a cloud-only folder, and never deletes.** The engine keeps at most 96 children per directory, four levels deep, and judges findings when a directory closes; findings never nest.
 7. **Stop and keep awake are the only mutating actions.** Stop needs a second explicit confirmation, re-verifies UID, PID, start time, identity, project path, and port, sends `SIGTERM` to a current-user process on this Mac only, and never `SIGKILL`. Keep awake runs only `sudo -n /usr/bin/pmset -a disablesleep 0|1` on this Mac, never asks for a password, and shows the state that `pmset -g` reads back.
-8. **Display controls cannot reach monitoring.** `LocalDisplaySessionManager` is pure policy; XDR Boost starts off after every launch, is capped at 2×, times out, and yields to battery, thermal, session, and headroom rules. The overlay never reads pixels.
+8. **Display controls cannot reach monitoring.** `LocalDisplaySessionManager` is pure policy; XDR Boost starts off after every launch, is capped at 2×, times out, and yields to battery, thermal, session, and headroom rules. The overlay never reads pixels. A pinned window is captured only after the user picks it in the system picker; its frames reach the panel and nothing else.
 9. **Schema changes are additive.** The database is never deleted or recreated; stored incidents from earlier versions decode unchanged.
 10. **The treemap and the chart are painted, not composed.** Hundreds of tiles belong in one `Canvas`; labels are clipped to their own tile.
 11. **Agent sessions never change health and are never stored.** They can post their own notification, which is removed as soon as the session stops waiting; they never open an incident or set a badge. The plugin hook prints nothing, always exits 0, and stores no prompt or answer text; the collector reads a transcript's modification time, never its content.
@@ -62,6 +62,7 @@ xcodegen generate                           # after editing project.yml; commit 
 | a screen or a card | `Sources/MachinePulseApp/Views/` |
 | keep awake (`pmset disablesleep`) | `Sources/MachinePulseCore/LocalControls/SystemSleep.swift` |
 | display policy | `Sources/MachinePulseCore/LocalControls/`; adapters in `Sources/MachinePulseApp/Display/` |
+| the pinned window | `Sources/MachinePulseApp/Display/PinnedWindowController.swift` |
 | what the agent hook records | `plugins/machinepulse-agents/scripts/agent-state`, hooks in `plugins/machinepulse-agents/hooks/claude.json` and `codex.json` |
 | agent session rules, when a session waits for you, the approval grace | `Sources/MachinePulseCore/Agents/`; the collector's `agent_sessions` must keep the same rules |
 | agent notifications: post, remove, click | `Sources/MachinePulseApp/App/NotificationCoordinator.swift` |

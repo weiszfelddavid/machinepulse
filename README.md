@@ -66,6 +66,10 @@ echo "$USER ALL=(root) NOPASSWD: /usr/bin/pmset -a disablesleep 0, /usr/bin/pmse
 
 To remove the rule, run `sudo rm /etc/sudoers.d/machinepulse`.
 
+## Pin a window
+
+The pin on the This Mac card opens the macOS window picker. The window that you choose shows live in a small panel that stays above the other windows, for example a camera or a call. Drag the panel to move it, and drag an edge to resize it. On macOS 15.2 or later, a click on it shows the real window. A second click on the pin closes it. Keep the real window open behind the others; do not minimize it.
+
 ## Agent sessions
 
 Install the `machinepulse-agents` plugin on each machine where you run Claude Code or Codex. Include this Mac.
@@ -115,7 +119,7 @@ MachinePulse keeps detailed samples for one day, hourly capacity summaries for 9
 - Read environments, file contents, or credentials. The one exception is the state files that the agents plugin writes for MachinePulse.
 - Read command lines on a remote machine. On this Mac, it reads them only to identify project servers and herdr windows.
 - Delete, trash, stop, or restart anything on a remote machine. Only two actions change something, both on this Mac: a confirmed, graceful stop of a project server that you own, and [Keep awake](#keep-awake).
-- Ask for Screen Recording, Accessibility, or Input Monitoring. XDR Boost draws a uniform overlay and never reads pixels. MachinePulse asks for Automation only when you open an agent session, to select its tab in Terminal or iTerm2.
+- Ask for Screen Recording, Accessibility, or Input Monitoring. XDR Boost draws a uniform overlay and never reads pixels. A pinned window comes from the macOS window picker, which gives access to that window only. MachinePulse asks for Automation only when you open an agent session, to select its tab in Terminal or iTerm2.
 - Send telemetry. MachinePulse copies a diagnostic to the pasteboard only when you ask. The diagnostic tells you what it contains before you share it.
 
 ## Develop
