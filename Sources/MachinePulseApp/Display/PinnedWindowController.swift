@@ -42,6 +42,8 @@ final class PinnedWindowController: NSObject {
         configuration.height = Int(size.height * scale)
         configuration.minimumFrameInterval = CMTime(value: 1, timescale: 30)
         configuration.showsCursor = false
+        // The first plane of this format is the grey image that motion detection reads.
+        configuration.pixelFormat = kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange
 
         let stream = SCStream(filter: filter, configuration: configuration, delegate: self)
         self.stream = stream
@@ -61,6 +63,7 @@ final class PinnedWindowController: NSObject {
         self.stream = nil
         isPinned = false
         panel?.orderOut(nil)
+        panel?.contentView = nil
         panel = nil
         SCContentSharingPicker.shared.isActive = false
         Task { try? await stream?.stopCapture() }
@@ -87,7 +90,9 @@ final class PinnedWindowController: NSObject {
         panel.titlebarAppearsTransparent = true
         panel.titleVisibility = .hidden
         panel.contentAspectRatio = size
-        panel.contentView = PinnedWindowView(processID: processID)
+        let view = PinnedWindowView(processID: processID)
+        panel.contentView = view
+        panel.addTitlebarAccessoryViewController(view.motionAccessory)
         panel.delegate = self
         if let visible = NSScreen.main?.visibleFrame {
             panel.setFrameOrigin(NSPoint(x: visible.maxX - panel.frame.width - 16, y: visible.minY + 16))
@@ -127,36 +132,12 @@ extension PinnedWindowController: SCStreamOutput, SCStreamDelegate {
         _ stream: SCStream, didOutputSampleBuffer sampleBuffer: CMSampleBuffer, of type: SCStreamOutputType
     ) {
         // An idle frame has no image; the panel keeps the last one.
-        guard let image = sampleBuffer.imageBuffer, let surface = CVPixelBufferGetIOSurface(image) else { return }
-        nonisolated(unsafe) let contents = surface.takeUnretainedValue()
-        MainActor.assumeIsolated { panel?.contentView?.layer?.contents = contents }
+        guard let image = sampleBuffer.imageBuffer else { return }
+        nonisolated(unsafe) let frame = image
+        MainActor.assumeIsolated { (panel?.contentView as? PinnedWindowView)?.show(frame) }
     }
 
     nonisolated func stream(_ stream: SCStream, didStopWithError error: any Error) {
         Task { @MainActor in stop(stream, because: error) }
-    }
-}
-
-/// A drag moves the panel; a click shows the real window.
-private final class PinnedWindowView: NSView {
-    private let processID: pid_t?
-
-    init(processID: pid_t?) {
-        self.processID = processID
-        super.init(frame: .zero)
-        wantsLayer = true
-        layer?.contentsGravity = .resizeAspect
-        layer?.backgroundColor = .black
-    }
-
-    @available(*, unavailable)
-    required init?(coder: NSCoder) { nil }
-
-    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
-    override func mouseDown(with event: NSEvent) {}
-    override func mouseDragged(with event: NSEvent) { window?.performDrag(with: event) }
-    override func mouseUp(with event: NSEvent) {
-        guard event.clickCount == 1, let processID else { return }
-        NSRunningApplication(processIdentifier: processID)?.activate()
     }
 }
