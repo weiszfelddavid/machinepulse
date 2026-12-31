@@ -6,6 +6,7 @@
 - Keep awake: a cup on the This Mac card turns `pmset disablesleep` on and off, so this Mac stays awake with the lid closed. Each change posts a notification. It needs a one-time sudo rule (README).
 - Pin a window: a pin on the This Mac card opens the macOS window picker and shows the window you choose live in a small panel above the other windows. A click on the panel shows the real window. It needs no permission.
 - Motion alerts: a walking figure next to the pin blinks a red border around the whole display when something moves in the pinned picture, for example on a camera. A steady orange border means that the picture stopped.
+- Automatic Tapo pin: with a setting in Local Controls, off by default, opening the Tapo app pins its window and turns motion alerts on. Only this setting needs the Screen Recording permission.
 
 ## 0.8.0 (41)
 

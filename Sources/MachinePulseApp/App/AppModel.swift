@@ -183,6 +183,7 @@ final class AppModel {
         #endif
         guard refreshLoop == nil else { return }
         localDisplayControls.start()
+        pinnedWindow.start()
         launchesAtLogin = SMAppService.mainApp.status == .enabled
         notifications.start { [weak self] in self?.openAgentNotification($0) }
         if notificationsEnabled || agentNotificationsEnabled {

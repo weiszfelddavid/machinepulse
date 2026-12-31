@@ -262,6 +262,23 @@ struct SettingsView: View {
                 )
             }
 
+            Section {
+                Toggle(
+                    "Pin the Tapo camera when Tapo opens, with motion alerts on",
+                    isOn: Binding(
+                        get: { model.pinnedWindow.pinsTapo },
+                        set: { model.pinnedWindow.setPinsTapo($0) }
+                    )
+                )
+                if let error = model.pinnedWindow.error {
+                    Text(error).foregroundStyle(.red)
+                }
+            } footer: {
+                Text(
+                    "Off by default. It needs the Screen Recording permission, and it captures only the Tapo window."
+                )
+            }
+
             if model.localDisplayControls.preferences.showsControls {
                 Section("XDR safety") {
                     Picker(

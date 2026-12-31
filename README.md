@@ -72,6 +72,8 @@ The pin on the This Mac card opens the macOS window picker. The window that you 
 
 For a camera that does not move, turn on the walking figure next to the pin. Each new pin starts with it off. A border around the whole display blinks red when something moves, until 10 seconds after the last movement. A steady orange border means that the picture stopped for 5 seconds. A change of light can also start the red border, and a very small movement can be missed. There is no sound: this is a visual aid, not a safety device.
 
+For a Tapo camera, **Settings → Local Controls → Pin the Tapo camera when Tapo opens** does both steps each time the Tapo app opens, and when MachinePulse starts while Tapo is open. It is off by default. macOS asks for the Screen Recording permission; allow it, then reopen MachinePulse. If you close the panel, it stays closed until Tapo opens again.
+
 ## Agent sessions
 
 Install the `machinepulse-agents` plugin on each machine where you run Claude Code or Codex. Include this Mac.
@@ -121,7 +123,7 @@ MachinePulse keeps detailed samples for one day, hourly capacity summaries for 9
 - Read environments, file contents, or credentials. The one exception is the state files that the agents plugin writes for MachinePulse.
 - Read command lines on a remote machine. On this Mac, it reads them only to identify project servers and herdr windows.
 - Delete, trash, stop, or restart anything on a remote machine. Only two actions change something, both on this Mac: a confirmed, graceful stop of a project server that you own, and [Keep awake](#keep-awake).
-- Ask for Screen Recording, Accessibility, or Input Monitoring. XDR Boost draws a uniform overlay and never reads pixels. A pinned window comes from the macOS window picker, which gives access to that window only. MachinePulse asks for Automation only when you open an agent session, to select its tab in Terminal or iTerm2.
+- Ask for Accessibility or Input Monitoring, or for Screen Recording unless you turn on the automatic Tapo pin. XDR Boost draws a uniform overlay and never reads pixels. A pinned window comes from the macOS window picker, which gives access to that window only. MachinePulse asks for Automation only when you open an agent session, to select its tab in Terminal or iTerm2.
 - Send telemetry. MachinePulse copies a diagnostic to the pasteboard only when you ask. The diagnostic tells you what it contains before you share it.
 
 ## Develop

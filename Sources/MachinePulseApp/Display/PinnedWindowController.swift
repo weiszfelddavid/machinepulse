@@ -4,12 +4,17 @@ import AppKit
 /// macOS does not let an app raise another app's window level, so the window
 /// that the user picks is shown live in a floating panel. The system picker
 /// grants access to that one window, without the Screen Recording permission.
+/// Only the automatic Tapo pin, which has no picker, needs that permission.
 @MainActor
 @Observable
 final class PinnedWindowController: NSObject {
     private(set) var isPinned = false
     private(set) var alertsOnMotion = false
     private(set) var error: String?
+    private(set) var pinsTapo = UserDefaults.standard.bool(forKey: pinsTapoKey)
+
+    private static let pinsTapoKey = "pinsTapo"
+    private nonisolated static let tapoBundleID = "com.tplink.tapo"
 
     @ObservationIgnored private var stream: SCStream?
     @ObservationIgnored private var panel: NSPanel?
@@ -17,6 +22,52 @@ final class PinnedWindowController: NSObject {
     override init() {
         super.init()
         SCContentSharingPicker.shared.add(self)
+    }
+
+    func start() {
+        NSWorkspace.shared.notificationCenter.addObserver(
+            forName: NSWorkspace.didLaunchApplicationNotification, object: nil, queue: .main
+        ) { [weak self] notification in
+            let app = notification.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication
+            guard app?.bundleIdentifier == Self.tapoBundleID else { return }
+            MainActor.assumeIsolated { self?.pinTapo() }
+        }
+        pinTapo()
+    }
+
+    func setPinsTapo(_ isOn: Bool) {
+        pinsTapo = isOn
+        UserDefaults.standard.set(isOn, forKey: Self.pinsTapoKey)
+        error = nil
+        pinTapo()
+    }
+
+    /// Pins the Tapo window, with motion alerts on, as soon as Tapo shows one.
+    private func pinTapo() {
+        guard pinsTapo,
+            let tapo = NSRunningApplication.runningApplications(withBundleIdentifier: Self.tapoBundleID).first
+        else { return }
+        guard CGRequestScreenCaptureAccess() else {
+            error = "To pin Tapo, allow Screen Recording for MachinePulse in System Settings, then reopen MachinePulse."
+            return
+        }
+        Task {
+            while pinsTapo, !isPinned, !tapo.isTerminated {
+                if let window = await Self.mainWindow(of: tapo.processIdentifier), !isPinned {
+                    await pin(SCContentFilter(desktopIndependentWindow: window))
+                    if isPinned, !alertsOnMotion { toggleMotionAlerts() }
+                    return
+                }
+                try? await Task.sleep(for: .seconds(1))
+            }
+        }
+    }
+
+    private static func mainWindow(of processID: pid_t) async -> SCWindow? {
+        let content = try? await SCShareableContent.excludingDesktopWindows(true, onScreenWindowsOnly: true)
+        return content?.windows
+            .filter { $0.owningApplication?.processID == processID && $0.windowLayer == 0 && $0.frame.height > 100 }
+            .max { $0.frame.width * $0.frame.height < $1.frame.width * $1.frame.height }
     }
 
     func toggle() {
@@ -43,6 +94,7 @@ final class PinnedWindowController: NSObject {
 
     private func pin(_ filter: SCContentFilter) async {
         unpin()
+        error = nil
         let size = filter.contentRect.size
         let scale = CGFloat(filter.pointPixelScale)
         let configuration = SCStreamConfiguration()

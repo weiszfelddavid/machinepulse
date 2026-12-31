@@ -46,6 +46,8 @@ The pin next to the cup opens the macOS window picker and shows the chosen windo
 
 The walking figure next to the pin turns motion alerts on and off. It is disabled while no window is pinned, and off for each new pin. While it is on, a border around every display, above all windows and transparent to clicks, blinks red, half a second on and half a second off, until 10 seconds after the last movement, and it is steady orange when no new frame came for 5 seconds. The first four seconds only learn the picture. Motion never changes health and posts no notification.
 
+The Local Controls setting for Tapo, off by default, pins the Tapo app's largest window when Tapo or MachinePulse starts, and turns motion alerts on. A panel that the user closes stays closed until the next start.
+
 **Overview** shows the featured incident in its compact form (title, state, timing, peak), with **Incident details** for the explanation, evidence, and next step, then current readings, the network rate, uptime, the incident-relevant process, a collapsed capacity summary, and hand-offs to Workloads and Storage. **Open SSH** and **Copy diagnostic** are inline text actions; the diagnostic leads with a readable summary and includes a JSON snapshot of every captured field. Refresh and **Stop monitoring…** are in the overflow menu; stopping needs confirmation and preserves history.
 
 **Vitals** owns current telemetry, a 15-minute chart placed by timestamp with gaps broken, process leaders, expected units, capacity history, and recent incidents. The chart shows CPU and RAM and, for a pressure incident, the "some" and "full" lines of the featured resource with their thresholds.

@@ -75,6 +75,6 @@ One machine card, projected through the five sections; there is no parallel dash
 
 ## Pinned window
 
-macOS does not let an app raise another app's window level. `PinnedWindowController` in the app therefore streams the window chosen in `SCContentSharingPicker` through ScreenCaptureKit, at up to 30 fps, into a non-activating floating `NSPanel`. The picker grants access to that window without the Screen Recording permission. The panel is not kept aligned with the real window, so it needs no Accessibility permission.
+macOS does not let an app raise another app's window level. `PinnedWindowController` in the app therefore streams the window chosen in `SCContentSharingPicker` through ScreenCaptureKit, at up to 30 fps, into a non-activating floating `NSPanel`. The picker grants access to that window without the Screen Recording permission. With the Tapo setting on, `SCShareableContent` finds the window instead, and that needs the permission. The panel is not kept aligned with the real window, so it needs no Accessibility permission.
 
 `MotionDetector` in the core is pure: five times per second it takes a 64×36 grid of grey averages and compares each cell with its own two-second average. A cell moved when it differs by 3.5 grey levels and by six times its own usual noise; six moved cells are a movement. `PinnedWindowView` feeds it, and `ScreenBorder` draws the border around every display.
