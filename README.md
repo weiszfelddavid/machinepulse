@@ -70,7 +70,7 @@ To remove the rule, run `sudo rm /etc/sudoers.d/machinepulse`.
 
 The pin on the This Mac card opens the macOS window picker. The window that you choose shows live in a small panel that stays above the other windows, for example a camera or a call. Drag the panel to move it, and drag an edge to resize it. On macOS 15.2 or later, a click on it shows the real window. A second click on the pin closes it. Keep the real window open behind the others; do not minimize it.
 
-For a camera that does not move, turn on the walking figure next to the pin. Each new pin starts with it off. The border blinks red when something moves, until 10 seconds after the last movement. A steady orange border means that the picture stopped for 5 seconds. A change of light can also start the red border, and a very small movement can be missed. There is no sound: this is a visual aid, not a safety device.
+For a camera that does not move, turn on the walking figure next to the pin. Each new pin starts with it off. A border around the whole display blinks red when something moves, until 10 seconds after the last movement. A steady orange border means that the picture stopped for 5 seconds. A change of light can also start the red border, and a very small movement can be missed. There is no sound: this is a visual aid, not a safety device.
 
 ## Agent sessions
 

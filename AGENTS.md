@@ -62,7 +62,7 @@ xcodegen generate                           # after editing project.yml; commit 
 | a screen or a card | `Sources/MachinePulseApp/Views/` |
 | keep awake (`pmset disablesleep`) | `Sources/MachinePulseCore/LocalControls/SystemSleep.swift` |
 | display policy | `Sources/MachinePulseCore/LocalControls/`; adapters in `Sources/MachinePulseApp/Display/` |
-| the pinned window, its motion border | `Sources/MachinePulseApp/Display/PinnedWindowController.swift`, `PinnedWindowView.swift` |
+| the pinned window, its motion border | `Sources/MachinePulseApp/Display/PinnedWindowController.swift`, `PinnedWindowView.swift`, `ScreenBorder.swift` |
 | what counts as motion | `Sources/MachinePulseCore/LocalControls/MotionDetector.swift` |
 | what the agent hook records | `plugins/machinepulse-agents/scripts/agent-state`, hooks in `plugins/machinepulse-agents/hooks/claude.json` and `codex.json` |
 | agent session rules, when a session waits for you, the approval grace | `Sources/MachinePulseCore/Agents/`; the collector's `agent_sessions` must keep the same rules |

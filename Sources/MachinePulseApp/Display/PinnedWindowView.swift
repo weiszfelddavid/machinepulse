@@ -2,14 +2,15 @@ import AppKit
 import MachinePulseCore
 
 /// The live picture. A drag moves the panel; a click shows the real window.
-/// With motion alerts on, the border blinks red after a movement and is
-/// steady orange when the picture stops.
+/// With motion alerts on, a border around the display blinks red after a
+/// movement and is steady orange when the picture stops.
 final class PinnedWindowView: NSView {
     private static let analysisInterval = 0.2
     private static let alertSeconds = 10.0
     private static let frozenSeconds = 5.0
 
     private let processID: pid_t?
+    private let screenBorder = ScreenBorder()
     private var detector = MotionDetector()
     private var blinkTimer: Timer?
     private var lastFrame = 0.0
@@ -59,18 +60,14 @@ final class PinnedWindowView: NSView {
         blinkTimer?.invalidate()
         blinkTimer = nil
         lastMotion = -.infinity
-        layer?.borderWidth = 0
+        screenBorder.show(nil)
     }
 
     private func updateBorder() {
         let now = CACurrentMediaTime()
         let isFrozen = now - lastFrame > Self.frozenSeconds
-        let isBlinkOn = now - lastMotion < Self.alertSeconds && layer?.borderWidth == 0
-        CATransaction.begin()
-        CATransaction.setDisableActions(true)
-        layer?.borderColor = (isFrozen ? NSColor.systemOrange : .systemRed).cgColor
-        layer?.borderWidth = isFrozen || isBlinkOn ? 5 : 0
-        CATransaction.commit()
+        let isBlinkOn = now - lastMotion < Self.alertSeconds && !screenBorder.isVisible
+        screenBorder.show(isFrozen ? .systemOrange : isBlinkOn ? .systemRed : nil)
     }
 
     override func viewWillMove(toWindow newWindow: NSWindow?) {

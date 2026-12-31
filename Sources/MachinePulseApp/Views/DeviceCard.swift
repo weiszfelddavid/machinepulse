@@ -165,7 +165,7 @@ struct DeviceCard: View {
             symbol: "figure.walk.motion",
             isOn: model.pinnedWindow.alertsOnMotion,
             help: model.pinnedWindow.isPinned
-                ? "Blink a red border when something moves in the pinned window"
+                ? "Blink a red border around the display when something moves in the pinned window"
                 : "Pin a window first to see when something moves in it",
             action: model.pinnedWindow.toggleMotionAlerts
         )

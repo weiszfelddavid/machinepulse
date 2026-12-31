@@ -76,6 +76,7 @@
 		AF978293B34AEAC18AB0122F /* DeviceOverview.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9143DA036A57FC9C4653CF14 /* DeviceOverview.swift */; };
 		AFFFA5A0FCCAA4E5B8311D18 /* AgentSessionReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 82F3BB8046448B98C4F0B38E /* AgentSessionReader.swift */; };
 		B052B2A35DF27785C90D2629 /* MetricsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2E3874E331B3A354083CE59D /* MetricsStore.swift */; };
+		B11EB568A6C3010BC496D77A /* ScreenBorder.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0A347B37293D257DC6F247C /* ScreenBorder.swift */; };
 		B1C5C81DB400BDE9F8207211 /* RunningServer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 46EF6F199F0D7E3E1175AD4E /* RunningServer.swift */; };
 		B4B146BE6001B6C31D4357E0 /* SSHDiskScanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27E1494336F48C219D3800A8 /* SSHDiskScanner.swift */; };
 		B65315699EC05530BF96AB00 /* LocalDisplayControlsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D497D275A4A362EF87B5365E /* LocalDisplayControlsView.swift */; };
@@ -219,6 +220,7 @@
 		9CAF1DFF106649279FB44D90 /* DiskUsage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiskUsage.swift; sourceTree = "<group>"; };
 		A08332F1FD8A776B97A9608B /* RunningServersSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RunningServersSection.swift; sourceTree = "<group>"; };
 		A08E602793EF099089B0B03F /* DiskGrowthAnalyzerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiskGrowthAnalyzerTests.swift; sourceTree = "<group>"; };
+		A0A347B37293D257DC6F247C /* ScreenBorder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenBorder.swift; sourceTree = "<group>"; };
 		A100A08EEBCDF36BAEF8A72E /* ViewHelpers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewHelpers.swift; sourceTree = "<group>"; };
 		A4A7C3726D59A065C4D41DEE /* HistorySparkline.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistorySparkline.swift; sourceTree = "<group>"; };
 		A51FBE926ED84AC5BE5D49D5 /* RunningServerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RunningServerTests.swift; sourceTree = "<group>"; };
@@ -334,6 +336,7 @@
 			children = (
 				34CAB6A17F274FF72FA69B54 /* PinnedWindowController.swift */,
 				B92BC059AD544E6D895FBF80 /* PinnedWindowView.swift */,
+				A0A347B37293D257DC6F247C /* ScreenBorder.swift */,
 				AA593196D943CE3C8DCB4F1E /* SystemLocalDisplayController.swift */,
 				C8264BC1258D903CE27D6FF5 /* XDROverlayController.swift */,
 			);
@@ -786,6 +789,7 @@
 				1C34BC53988CE71BE02BD7F5 /* PulsePopover.swift in Sources */,
 				D61E94B17BDE15D07EDA1640 /* RemoteWorkloadsSection.swift in Sources */,
 				C328DF4C76929C323D9D7C91 /* RunningServersSection.swift in Sources */,
+				B11EB568A6C3010BC496D77A /* ScreenBorder.swift in Sources */,
 				E63641A7502AB9D1904E93FB /* SettingsView.swift in Sources */,
 				BA22DB7EDAA23EFBDACAEB9F /* StorageSection.swift in Sources */,
 				1EEB57E9A2DDE2AFB584FC14 /* SystemLocalDisplayController.swift in Sources */,
