@@ -8,6 +8,7 @@ import AppKit
 @Observable
 final class PinnedWindowController: NSObject {
     private(set) var isPinned = false
+    private(set) var alertsOnMotion = false
     private(set) var error: String?
 
     @ObservationIgnored private var stream: SCStream?
@@ -22,6 +23,13 @@ final class PinnedWindowController: NSObject {
         error = nil
         if isPinned { unpin() } else { pick() }
     }
+
+    func toggleMotionAlerts() {
+        alertsOnMotion.toggle()
+        pinnedView?.setMotionAlerts(alertsOnMotion)
+    }
+
+    private var pinnedView: PinnedWindowView? { panel?.contentView as? PinnedWindowView }
 
     private func pick() {
         let picker = SCContentSharingPicker.shared
@@ -62,6 +70,7 @@ final class PinnedWindowController: NSObject {
         let stream = stream
         self.stream = nil
         isPinned = false
+        alertsOnMotion = false
         panel?.orderOut(nil)
         panel?.contentView = nil
         panel = nil
@@ -90,9 +99,7 @@ final class PinnedWindowController: NSObject {
         panel.titlebarAppearsTransparent = true
         panel.titleVisibility = .hidden
         panel.contentAspectRatio = size
-        let view = PinnedWindowView(processID: processID)
-        panel.contentView = view
-        panel.addTitlebarAccessoryViewController(view.motionAccessory)
+        panel.contentView = PinnedWindowView(processID: processID)
         panel.delegate = self
         if let visible = NSScreen.main?.visibleFrame {
             panel.setFrameOrigin(NSPoint(x: visible.maxX - panel.frame.width - 16, y: visible.minY + 16))
@@ -134,7 +141,7 @@ extension PinnedWindowController: SCStreamOutput, SCStreamDelegate {
         // An idle frame has no image; the panel keeps the last one.
         guard let image = sampleBuffer.imageBuffer else { return }
         nonisolated(unsafe) let frame = image
-        MainActor.assumeIsolated { (panel?.contentView as? PinnedWindowView)?.show(frame) }
+        MainActor.assumeIsolated { pinnedView?.show(frame) }
     }
 
     nonisolated func stream(_ stream: SCStream, didStopWithError error: any Error) {

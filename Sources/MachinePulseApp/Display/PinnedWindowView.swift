@@ -28,23 +28,6 @@ final class PinnedWindowView: NSView {
     @available(*, unavailable)
     required init?(coder: NSCoder) { nil }
 
-    var motionAccessory: NSTitlebarAccessoryViewController {
-        let title = "Blink when something moves"
-        let button = NSButton(
-            image: NSImage(systemSymbolName: "figure.walk.motion", accessibilityDescription: title) ?? NSImage(),
-            target: self,
-            action: #selector(toggleMotionAlerts)
-        )
-        button.setButtonType(.pushOnPushOff)
-        button.bezelStyle = .accessoryBarAction
-        button.toolTip = title
-        button.setAccessibilityLabel(title)
-        let accessory = NSTitlebarAccessoryViewController()
-        accessory.view = button
-        accessory.layoutAttribute = .trailing
-        return accessory
-    }
-
     func show(_ image: CVPixelBuffer) {
         layer?.contents = CVPixelBufferGetIOSurface(image)?.takeUnretainedValue()
         let now = CACurrentMediaTime()
@@ -63,11 +46,9 @@ final class PinnedWindowView: NSView {
         if detector.detectsMotion(in: grid, at: now) { lastMotion = now }
     }
 
-    @objc private func toggleMotionAlerts(_ button: NSButton) {
+    func setMotionAlerts(_ isOn: Bool) {
         stopMotionAlerts()
-        // This bezel ignores contentTintColor, so the symbol carries the color.
-        button.symbolConfiguration = button.state == .on ? .init(paletteColors: [.systemRed]) : nil
-        guard button.state == .on else { return }
+        guard isOn else { return }
         detector = MotionDetector()
         blinkTimer = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated { self?.updateBorder() }

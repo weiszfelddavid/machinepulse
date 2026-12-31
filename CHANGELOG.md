@@ -5,7 +5,7 @@
 - The panel shows one machine and always opens on This Mac. The menu on the machine name switches to another machine; it shows the state of each monitored machine and keeps the others in a submenu. The line under the title names the machine that needs attention. Collapse All is gone.
 - Keep awake: a cup on the This Mac card turns `pmset disablesleep` on and off, so this Mac stays awake with the lid closed. Each change posts a notification. It needs a one-time sudo rule (README).
 - Pin a window: a pin on the This Mac card opens the macOS window picker and shows the window you choose live in a small panel above the other windows. A click on the panel shows the real window. It needs no permission.
-- Motion alerts: a button on the pinned panel blinks a red border when something moves in the picture, for example on a camera. A steady orange border means that the picture stopped.
+- Motion alerts: a walking figure next to the pin blinks a red border on the pinned panel when something moves in the picture, for example on a camera. A steady orange border means that the picture stopped.
 
 ## 0.8.0 (41)
 

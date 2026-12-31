@@ -62,6 +62,7 @@ struct DeviceCard: View {
             Spacer(minLength: 4)
             if device.isLocal {
                 pinWindowButton
+                motionAlertsButton
                 keepAwakeButton
             }
             if preference.isEnabled {
@@ -158,11 +159,25 @@ struct DeviceCard: View {
         )
     }
 
+    var motionAlertsButton: some View {
+        switchButton(
+            "Blink when something moves",
+            symbol: "figure.walk.motion",
+            isOn: model.pinnedWindow.alertsOnMotion,
+            help: model.pinnedWindow.isPinned
+                ? "Blink a red border when something moves in the pinned window"
+                : "Pin a window first to see when something moves in it",
+            action: model.pinnedWindow.toggleMotionAlerts
+        )
+        .disabled(!model.pinnedWindow.isPinned)
+    }
+
     func switchButton(
         _ title: String, symbol: String, isOn: Bool, help: String, action: @escaping () -> Void
     ) -> some View {
         Button(action: action) {
-            Image(systemName: isOn ? "\(symbol).fill" : symbol)
+            Image(systemName: symbol)
+                .symbolVariant(isOn ? .fill : .none)
                 .foregroundStyle(isOn ? Color.accentColor : .secondary)
         }
         .buttonStyle(.plain)
